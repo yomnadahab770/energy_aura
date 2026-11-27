@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AURA — Energy Dashboard</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  :root {
+    --bg:        #0a0e1a;
+    --surface:   #111827;
+    --border:    #1f2937;
+    --accent:    #3b82f6;
+    --green:     #10b981;
+    --orange:    #f59e0b;
+    --red:       #ef4444;
+    --text:      #f9fafb;
+    --muted:     #6b7280;
+    --card-bg:   #161d2e;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    padding: 24px;
+  }
+
+  /* ── Header ─────────────────────────────── */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 32px;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-icon {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, var(--accent), #8b5cf6);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+
+  .logo h1 { font-size: 20px; font-weight: 700; letter-spacing: 2px; }
+  .logo p  { font-size: 11px; color: var(--muted); letter-spacing: 1px; }
+
+  .live-badge {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(16,185,129,0.1);
+    border: 1px solid rgba(16,185,129,0.3);
+    color: var(--green);
+    padding: 6px 14px; border-radius: 20px;
+    font-size: 12px; font-weight: 600;
+  }
+
+  .pulse {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--green);
+    animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%       { opacity: 0.4; transform: scale(0.8); }
+  }
+
+  /* ── Mode Banner ─────────────────────────── */
+  .mode-banner {
+    padding: 18px 24px;
+    border-radius: 14px;
+    margin-bottom: 28px;
+    display: flex; align-items: center; justify-content: space-between;
+    border: 1px solid;
+    transition: all 0.4s ease;
+  }
+
+  .mode-banner.normal { background: rgba(16,185,129,0.08); border-color: rgba(16,185,129,0.3); }
+  .mode-banner.sleep  { background: rgba(139,92,246,0.08); border-color: rgba(139,92,246,0.3); }
+  .mode-banner.empty  { background: rgba(239,68,68,0.08);  border-color: rgba(239,68,68,0.3);  }
+
+  .mode-label { font-size: 22px; font-weight: 700; }
+  .mode-banner.normal .mode-label { color: var(--green); }
+  .mode-banner.sleep  .mode-label { color: #a78bfa; }
+  .mode-banner.empty  .mode-label { color: var(--red); }
+
+  .mode-desc { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+  .mode-icon { font-size: 36px; }
+
+  /* ── Grid ────────────────────────────────── */
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+
+  @media (max-width: 900px) {
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+
+  /* ── Stat Card ───────────────────────────── */
+  .stat-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+  }
+
+  .stat-label { font-size: 11px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; }
+  .stat-value { font-family: 'JetBrains Mono', monospace; font-size: 28px; font-weight: 600; }
+  .stat-unit  { font-size: 13px; color: var(--muted); margin-left: 4px; }
+  .stat-sub   { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+  .stat-value.green  { color: var(--green); }
+  .stat-value.orange { color: var(--orange); }
+  .stat-value.blue   { color: var(--accent); }
+
+  /* ── Device Cards ────────────────────────── */
+  .section-title {
+    font-size: 13px; color: var(--muted);
+    letter-spacing: 1px; text-transform: uppercase;
+    margin-bottom: 16px; font-weight: 600;
+  }
+
+  .devices-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 12px; }
+
+  .device-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex; align-items: center; gap: 14px;
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+
+  .device-card.on  { border-color: rgba(16,185,129,0.4); }
+  .device-card.off { border-color: rgba(239,68,68,0.2); opacity: 0.6; }
+
+  .device-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
+  }
+
+  .device-card.on  .device-icon { background: rgba(16,185,129,0.15); }
+  .device-card.off .device-icon { background: rgba(100,100,100,0.1); }
+
+  .device-name   { font-size: 13px; font-weight: 600; }
+  .device-status { font-size: 11px; margin-top: 2px; }
+  .device-card.on  .device-status { color: var(--green); }
+  .device-card.off .device-status { color: var(--red); }
+  .device-watt   { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* ── Chart ───────────────────────────────── */
+  .chart-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+  }
+
+  .chart-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .chart-title { font-size: 14px; font-weight: 600; }
+
+  .chart-wrap { position: relative; height: 160px; }
+
+  canvas { width: 100% !important; }
+
+  /* ── Event Log ───────────────────────────── */
+  .log-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+  }
+
+  .log-list { display: flex; flex-direction: column; gap: 10px; max-height: 230px; overflow-y: auto; }
+
+  .log-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 10px 12px; border-radius: 8px;
+    background: rgba(255,255,255,0.02);
+    font-size: 12px;
+  }
+
+  .log-dot {
+    width: 8px; height: 8px; border-radius: 50%; margin-top: 3px; flex-shrink: 0;
+  }
+
+  .log-time  { color: var(--muted); font-family: 'JetBrains Mono', monospace; flex-shrink: 0; }
+  .log-msg   { color: var(--text); flex: 1; }
+
+  /* ── Empty Timer ─────────────────────────── */
+  .timer-bar-wrap {
+    background: var(--border); border-radius: 4px; height: 6px; margin-top: 10px; overflow: hidden;
+  }
+
+  .timer-bar {
+    height: 100%; border-radius: 4px;
+    background: linear-gradient(90deg, var(--accent), var(--green));
+    transition: width 1s linear;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">⚡</div>
+    <div>
+      <h1>AURA</h1>
+      <p>ENERGY MANAGEMENT SYSTEM</p>
+    </div>
+  </div>
+  <div class="live-badge">
+    <div class="pulse"></div>
+    LIVE
+  </div>
+</header>
+
+<!-- Mode Banner -->
+<div class="mode-banner normal" id="modeBanner">
+  <div>
+    <div class="mode-label" id="modeLabel">NORMAL MODE</div>
+    <div class="mode-desc" id="modeDesc">All devices active — occupant detected</div>
+  </div>
+  <div class="mode-icon" id="modeIcon">🏠</div>
+</div>
+
+<!-- Stats Row -->
+<div class="grid-4">
+  <div class="stat-card">
+    <div class="stat-label">Energy Saved</div>
+    <div class="stat-value green" id="statSaved">0.0<span class="stat-unit">kWh</span></div>
+    <div class="stat-sub" id="statMoney">≈ EGP 0.00 saved</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Current Draw</div>
+    <div class="stat-value orange" id="statDraw">2.4<span class="stat-unit">kW</span></div>
+    <div class="stat-sub" id="statDrawDesc">3 devices active</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Session Time</div>
+    <div class="stat-value blue" id="statTime">00:00</div>
+    <div class="stat-sub">monitoring duration</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Mode Changes</div>
+    <div class="stat-value" id="statChanges">0</div>
+    <div class="stat-sub">since session start</div>
+  </div>
+</div>
+
+<!-- Devices + Chart -->
+<div class="grid-2">
+
+  <!-- Devices -->
+  <div class="chart-card">
+    <div class="section-title">Device Status</div>
+    <div class="devices-grid" id="devicesGrid">
+      <!-- injected by JS -->
+    </div>
+  </div>
+
+  <!-- Chart -->
+  <div class="chart-card">
+    <div class="chart-header">
+      <div class="chart-title">Power Consumption</div>
+      <div style="font-size:11px;color:var(--muted)">last 60s</div>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="powerChart"></canvas>
+    </div>
+  </div>
+
+</div>
+
+<!-- Empty Timer + Log -->
+<div class="grid-2">
+
+  <div class="chart-card">
+    <div class="section-title">Empty Timer</div>
+    <div style="font-size:13px;color:var(--muted)" id="timerStatus">House is occupied</div>
+    <div class="timer-bar-wrap">
+      <div class="timer-bar" id="timerBar" style="width:0%"></div>
+    </div>
+    <div style="font-size:11px;color:var(--muted);margin-top:8px" id="timerLabel">–</div>
+  </div>
+
+  <div class="log-card">
+    <div class="section-title">Event Log</div>
+    <div class="log-list" id="logList"></div>
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+// ── Device Definitions ─────────────────────────
+const DEVICES = [
+  { id:"AC",           icon:"❄️",  label:"Air Conditioner", watts:1500 },
+  { id:"Lights",       icon:"💡",  label:"Lights",          watts:200  },
+  { id:"TV",           icon:"📺",  label:"Television",      watts:150  },
+  { id:"Refrigerator", icon:"🧊",  label:"Refrigerator",    watts:150, always: true },
+];
+
+const MODES = {
+  NORMAL: { label:"NORMAL MODE",  desc:"All devices active — occupant detected",   icon:"🏠", cls:"normal" },
+  SLEEP:  { label:"SLEEP MODE",   desc:"Occupant sleeping — conserving energy",    icon:"😴", cls:"sleep"  },
+  EMPTY:  { label:"EMPTY MODE",   desc:"No occupant detected — devices turned off", icon:"⚡", cls:"empty"  },
+};
+
+const EGP_PER_KWH    = 1.75;   // Egyptian electricity rate
+const EMPTY_TIMEOUT  = 600;    // seconds
+
+// ── State ──────────────────────────────────────
+let state = {
+  mode         : "NORMAL",
+  deviceStates : { AC: true, Lights: true, TV: true, Refrigerator: true },
+  savedKwh     : 0,
+  sessionStart : Date.now(),
+  modeChanges  : 0,
+  emptyStart   : null,
+  powerHistory : Array(60).fill(2.4),
+};
+
+// ── Simulation ─────────────────────────────────
+const SCENARIOS = ["NORMAL","NORMAL","NORMAL","SLEEP","NORMAL","EMPTY","NORMAL","SLEEP","NORMAL"];
+let scenarioIdx = 0;
+
+function nextScenario() {
+  scenarioIdx = (scenarioIdx + 1) % SCENARIOS.length;
+  setMode(SCENARIOS[scenarioIdx]);
+}
+
+setInterval(nextScenario, 8000);   // auto-cycle every 8s for demo
+
+// ── Set Mode ───────────────────────────────────
+function setMode(newMode) {
+  if (newMode === state.mode) return;
+  const prev = state.mode;
+  state.mode = newMode;
+  state.modeChanges++;
+
+  if (newMode === "NORMAL") {
+    state.deviceStates = { AC:true, Lights:true, TV:true, Refrigerator:true };
+    state.emptyStart   = null;
+    addLog("green", `Mode → NORMAL (was ${prev})`);
+  } else if (newMode === "SLEEP") {
+    state.deviceStates = { AC:true, Lights:false, TV:false, Refrigerator:true };
+    state.emptyStart   = null;
+    addLog("purple", "Sleep mode activated — TV & Lights OFF, AC → 23°C");
+  } else if (newMode === "EMPTY") {
+    state.deviceStates = { AC:false, Lights:false, TV:false, Refrigerator:true };
+    state.emptyStart   = Date.now();
+    addLog("red", "House empty — non-essential devices OFF");
+  }
+
+  renderMode();
+  renderDevices();
+  document.getElementById("statChanges").textContent = state.modeChanges;
+}
+
+// ── Current Draw ───────────────────────────────
+function getCurrentDraw() {
+  return DEVICES.reduce((sum, d) => {
+    return sum + (state.deviceStates[d.id] ? d.watts : 0);
+  }, 0) / 1000;
+}
+
+function getMaxDraw() {
+  return DEVICES.reduce((s,d) => s + d.watts, 0) / 1000;
+}
+
+// ── Render Mode Banner ─────────────────────────
+function renderMode() {
+  const m = MODES[state.mode];
+  const banner = document.getElementById("modeBanner");
+  banner.className = `mode-banner ${m.cls}`;
+  document.getElementById("modeLabel").textContent = m.label;
+  document.getElementById("modeDesc").textContent  = m.desc;
+  document.getElementById("modeIcon").textContent  = m.icon;
+}
+
+// ── Render Devices ─────────────────────────────
+function renderDevices() {
+  const grid = document.getElementById("devicesGrid");
+  grid.innerHTML = DEVICES.map(d => {
+    const on = state.deviceStates[d.id];
+    return `
+      <div class="device-card ${on ? 'on' : 'off'}">
+        <div class="device-icon">${d.icon}</div>
+        <div>
+          <div class="device-name">${d.label}</div>
+          <div class="device-status">${on ? "ON" : "OFF"}</div>
+          <div class="device-watt">${d.watts}W ${d.always ? "· always on" : ""}</div>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+// ── Event Log ──────────────────────────────────
+function addLog(color, msg) {
+  const colors = { green:"#10b981", red:"#ef4444", purple:"#a78bfa", blue:"#3b82f6" };
+  const now    = new Date().toLocaleTimeString("en-GB", {hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  const list   = document.getElementById("logList");
+  const item   = document.createElement("div");
+  item.className = "log-item";
+  item.innerHTML = `
+    <div class="log-dot" style="background:${colors[color]||colors.blue}"></div>
+    <div class="log-time">${now}</div>
+    <div class="log-msg">${msg}</div>`;
+  list.prepend(item);
+  // keep max 20 logs
+  while (list.children.length > 20) list.removeChild(list.lastChild);
+}
+
+// ── Chart ──────────────────────────────────────
+const ctx = document.getElementById("powerChart").getContext("2d");
+const chart = new Chart(ctx, {
+  type: "line",
+  data: {
+    labels: Array(60).fill(""),
+    datasets: [{
+      data            : [...state.powerHistory],
+      borderColor     : "#3b82f6",
+      backgroundColor : "rgba(59,130,246,0.08)",
+      borderWidth     : 2,
+      pointRadius     : 0,
+      fill            : true,
+      tension         : 0.4,
+    }]
+  },
+  options: {
+    responsive        : true,
+    maintainAspectRatio: false,
+    animation         : { duration: 300 },
+    plugins           : { legend: { display: false } },
+    scales: {
+      x: { display: false },
+      y: {
+        min: 0, max: getMaxDraw() + 0.3,
+        ticks: { color:"#6b7280", font:{size:10}, callback: v => v+"kW" },
+        grid : { color:"rgba(255,255,255,0.04)" },
+      }
+    }
+  }
+});
+
+// ── Tick (every second) ────────────────────────
+let sessionSaved = 0;
+
+setInterval(() => {
+  const draw    = getCurrentDraw();
+  const maxDraw = getMaxDraw();
+  const saved   = (maxDraw - draw) / 3600;   // kWh per second
+
+  state.savedKwh  += saved;
+  state.powerHistory.push(draw);
+  state.powerHistory.shift();
+
+  // Update chart
+  chart.data.datasets[0].data = [...state.powerHistory];
+  chart.update("none");
+
+  // Stats
+  document.getElementById("statSaved").innerHTML =
+    `${state.savedKwh.toFixed(3)}<span class="stat-unit">kWh</span>`;
+  document.getElementById("statMoney").textContent =
+    `≈ EGP ${(state.savedKwh * EGP_PER_KWH).toFixed(2)} saved`;
+  document.getElementById("statDraw").innerHTML =
+    `${draw.toFixed(1)}<span class="stat-unit">kW</span>`;
+
+  const activeCount = DEVICES.filter(d => state.deviceStates[d.id]).length;
+  document.getElementById("statDrawDesc").textContent = `${activeCount} device${activeCount!==1?"s":""} active`;
+
+  // Session time
+  const elapsed = Math.floor((Date.now() - state.sessionStart) / 1000);
+  const mm = String(Math.floor(elapsed/60)).padStart(2,"0");
+  const ss = String(elapsed % 60).padStart(2,"0");
+  document.getElementById("statTime").textContent = `${mm}:${ss}`;
+
+  // Empty timer
+  if (state.mode === "EMPTY" && state.emptyStart) {
+    const emptyElapsed = (Date.now() - state.emptyStart) / 1000;
+    const pct = Math.min(100, (emptyElapsed / EMPTY_TIMEOUT) * 100);
+    document.getElementById("timerBar").style.width    = pct + "%";
+    document.getElementById("timerStatus").textContent = "House is empty — timer running";
+    document.getElementById("timerLabel").textContent  =
+      `${Math.floor(emptyElapsed)}s elapsed of ${EMPTY_TIMEOUT}s`;
+  } else {
+    document.getElementById("timerBar").style.width    = "0%";
+    document.getElementById("timerStatus").textContent =
+      state.mode === "NORMAL" ? "House is occupied" : "Sleep mode active";
+    document.getElementById("timerLabel").textContent  = "–";
+  }
+
+}, 1000);
+
+// ── Init ───────────────────────────────────────
+renderMode();
+renderDevices();
+addLog("blue", "AURA Energy System initialized");
+addLog("green", "Occupancy Detection: active");
+addLog("green", "Sleep Detection: active");
+</script>
+</body>
+</html>
